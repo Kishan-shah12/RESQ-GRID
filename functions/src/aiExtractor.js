@@ -61,23 +61,22 @@ const FALLBACK = {
 };
 
 export async function extractRequestData(rawText, languageHint = null) {
-  try {
-    const hintLine = languageHint
-      ? `The user is writing in ${languageHint}. `
-      : "";
-    const prompt = `${hintLine}Extract emergency details. Detect the language (ISO 639-1) and write a short English summary in description_en. Keep location_text and quantity_details in English. Text: "${rawText}"`;
-    const result = await model.generateContent(prompt);
-    const extractedData = JSON.parse(result.response.text());
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("GEMINI_API_KEY is not configured on the server.");
+  }
 
-    if (extractedData.confidence < 0.6) {
-      throw new Error("Confidence too low");
-    }
+  const hintLine = languageHint
+    ? `The user is writing in ${languageHint}. `
+    : "";
+  const prompt = `${hintLine}Extract emergency details. Detect the language (ISO 639-1) and write a short English summary in description_en. Keep location_text and quantity_details in English. Text: "${rawText}"`;
+  const result = await model.generateContent(prompt);
+  const extractedData = JSON.parse(result.response.text());
 
-    return extractedData;
-  } catch (error) {
-    console.error("\n[DEBUG ERROR]:", error.message);
+  if (extractedData.confidence < 0.6) {
     return FALLBACK;
   }
+
+  return extractedData;
 }
 
 /**
@@ -90,28 +89,27 @@ export async function extractRequestFromAudio(
   mimeType = "audio/wav",
   languageHint = null,
 ) {
-  try {
-    const hintLine = languageHint
-      ? `The speaker is using ${languageHint}. `
-      : "";
-    const result = await model.generateContent([
-      {
-        inlineData: {
-          data: audioBase64,
-          mimeType,
-        },
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error("GEMINI_API_KEY is not configured on the server.");
+  }
+
+  const hintLine = languageHint
+    ? `The speaker is using ${languageHint}. `
+    : "";
+  const result = await model.generateContent([
+    {
+      inlineData: {
+        data: audioBase64,
+        mimeType,
       },
-      `${hintLine}This is a spoken disaster-relief distress message. First, transcribe it. Then extract emergency details. Detect the spoken language (ISO 639-1) and put a short English summary in description_en. Put the original-language transcript inside quantity_details if it adds context. Keep location_text in English.`,
-    ]);
-    const extractedData = JSON.parse(result.response.text());
+    },
+    `${hintLine}This is a spoken disaster-relief distress message. First, transcribe it. Then extract emergency details. Detect the spoken language (ISO 639-1) and put a short English summary in description_en. Put the original-language transcript inside quantity_details if it adds context. Keep location_text in English.`,
+  ]);
+  const extractedData = JSON.parse(result.response.text());
 
-    if (extractedData.confidence < 0.6) {
-      throw new Error("Confidence too low");
-    }
-
-    return extractedData;
-  } catch (error) {
-    console.error("\n[AUDIO EXTRACT ERROR]:", error.message);
+  if (extractedData.confidence < 0.6) {
     return FALLBACK;
   }
+
+  return extractedData;
 }

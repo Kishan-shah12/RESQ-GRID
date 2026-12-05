@@ -83,7 +83,7 @@ export default function IntakeSection({
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || `HTTP ${res.status}`);
+        throw new Error(body.message || body.error || `HTTP ${res.status}`);
       }
 
       const data = await res.json();
@@ -118,7 +118,7 @@ export default function IntakeSection({
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || `HTTP ${res.status}`);
+        throw new Error(body.message || body.error || `HTTP ${res.status}`);
       }
       const data = await res.json();
       setDecoded(applyDecoded(data));
