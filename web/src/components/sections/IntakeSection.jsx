@@ -50,6 +50,7 @@ export default function IntakeSection({
   titleAccent = 'Signals',
   subtitle = 'Paste raw text or capture a voice report. Gemini extracts structured data and saves to the live request queue.',
   submitNote = null,
+  requester = null,
 }) {
   const [mode, setMode] = useState('text');
   const [rawText, setRawText] = useState('');
@@ -73,6 +74,10 @@ export default function IntakeSection({
         body: JSON.stringify({
           text: rawText,
           language: language === 'auto' ? null : language,
+          requesterUid: requester?.uid || null,
+          requesterName: requester?.name || null,
+          requesterLat: typeof requester?.lat === 'number' ? requester.lat : null,
+          requesterLng: typeof requester?.lng === 'number' ? requester.lng : null,
         }),
       });
 
@@ -89,7 +94,7 @@ export default function IntakeSection({
     } finally {
       setIsDecoding(false);
     }
-  }, [rawText, language, onSubmitted]);
+  }, [rawText, language, onSubmitted, requester]);
 
   const handleDecodeVoice = useCallback(async () => {
     if (!recorder.base64) return;
@@ -105,6 +110,10 @@ export default function IntakeSection({
           audioBase64: recorder.base64,
           mimeType: 'audio/wav',
           language: language === 'auto' ? null : language,
+          requesterUid: requester?.uid || null,
+          requesterName: requester?.name || null,
+          requesterLat: typeof requester?.lat === 'number' ? requester.lat : null,
+          requesterLng: typeof requester?.lng === 'number' ? requester.lng : null,
         }),
       });
       if (!res.ok) {
@@ -119,7 +128,7 @@ export default function IntakeSection({
     } finally {
       setIsDecoding(false);
     }
-  }, [recorder.base64, language, onSubmitted]);
+  }, [recorder.base64, language, onSubmitted, requester]);
 
   const typeOut = useCallback((text) => {
     setDecoded(null);

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../App";
 import AdminDashboard from "./AdminDashboard";
 import VolunteerDashboard from "./VolunteerDashboard";
+import VictimDashboard from "./VictimDashboard";
 
 export default function DashboardPage() {
   const { user, profile } = useContext(AuthContext);
@@ -22,6 +23,10 @@ export default function DashboardPage() {
 
   if (profile.role === "ADMIN") {
     return <AdminDashboard profile={profile} />;
+  }
+
+  if (profile.role === "VICTIM") {
+    return <VictimDashboard profile={profile} />;
   }
 
   return <VolunteerDashboard profile={profile} />;

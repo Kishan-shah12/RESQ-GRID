@@ -154,6 +154,8 @@ export function normalizeTask(task) {
       null,
     lat: typeof task.lat === 'number' ? task.lat : null,
     lng: typeof task.lng === 'number' ? task.lng : null,
+    requesterUid: task.requester_uid || task.requesterUid || null,
+    requesterName: task.requester_name || task.requesterName || null,
     language: task.language || 'en',
     descriptionEn: task.description_en || task.descriptionEn || null,
     source: task.source || 'text',
@@ -175,6 +177,57 @@ const STATUS_TO_COLUMN = {
 
 export function statusToColumn(status) {
   return STATUS_TO_COLUMN[status] || 'incoming';
+}
+
+const CATEGORY_SKILL_KEYWORDS = {
+  medicine: ['medical', 'first aid', 'medicine', 'health', 'nurse', 'doctor', 'paramedic'],
+  food: ['food prep', 'food', 'cooking', 'logistics', 'supply', 'transport'],
+  water: ['water', 'logistics', 'transport', 'supply', 'shelter'],
+  shelter: ['shelter', 'logistics', 'communications', 'rescue'],
+  general_relief: ['general', 'logistics', 'communications', 'transport', 'first aid', 'medical', 'shelter', 'food prep', 'translation'],
+};
+
+/**
+ * Returns true if the request's category aligns with at least one of the
+ * volunteer's configured skills (or if the volunteer has no skills set yet).
+ */
+export function taskMatchesVolunteerSkills(task, volunteerSkills = []) {
+  if (!Array.isArray(volunteerSkills) || volunteerSkills.length === 0) {
+    return true;
+  }
+  const normalizedSkills = volunteerSkills
+    .map((s) => String(s).trim().toLowerCase())
+    .filter(Boolean);
+  if (normalizedSkills.length === 0) return true;
+
+  const category = String(task?.category || 'general_relief').toLowerCase();
+  const keywords = CATEGORY_SKILL_KEYWORDS[category] || CATEGORY_SKILL_KEYWORDS.general_relief;
+
+  return normalizedSkills.some((skill) =>
+    keywords.some((kw) => skill.includes(kw) || kw.includes(skill)),
+  );
+}
+
+/**
+ * Haversine distance in kilometres between two [lat, lng] points.
+ */
+export function haversineKm(lat1, lng1, lat2, lng2) {
+  if (
+    typeof lat1 !== 'number' ||
+    typeof lng1 !== 'number' ||
+    typeof lat2 !== 'number' ||
+    typeof lng2 !== 'number'
+  ) {
+    return null;
+  }
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 export function urgencyKey(urgency) {

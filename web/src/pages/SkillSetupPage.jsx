@@ -20,11 +20,13 @@ export default function SkillSetupPage() {
     if (
       profile &&
       (profile.role === 'ADMIN' ||
+        profile.role === 'VICTIM' ||
         (Array.isArray(profile.skills) && profile.skills.length > 0))
     ) {
       navigate('/dashboard', { replace: true });
     }
   }, [profile, navigate]);
+  const [role, setRole] = useState('VOLUNTEER');
   const [name, setName] = useState(user?.displayName ?? '');
   const [skills, setSkills] = useState([]);
   const [skillInput, setSkillInput] = useState('');
@@ -105,8 +107,9 @@ export default function SkillSetupPage() {
         body: JSON.stringify({
           firebaseUid: user.uid,
           email: user.email,
-          name: name || 'Relief volunteer',
-          skills,
+          name: name || (role === 'VICTIM' ? 'Help requester' : 'Relief volunteer'),
+          role,
+          skills: role === 'VOLUNTEER' ? skills : [],
           lat: coords?.lat ?? null,
           lng: coords?.lng ?? null,
           location_text: locationText || null,
@@ -139,14 +142,57 @@ export default function SkillSetupPage() {
       <div className="auth-shell">
         <div className="auth-card auth-card-wide">
           <p className="hero-eyebrow">Profile setup</p>
-          <h1 className="auth-title">Join as a volunteer</h1>
+          <h1 className="auth-title">
+            {role === 'VICTIM' ? 'Request emergency help' : 'Join as a volunteer'}
+          </h1>
           <p className="landing-subtitle" style={{ marginBottom: 'var(--space-xl)' }}>
-            You'll receive matched relief missions and can also report new
-            distress signals from the field. Coordinator (admin) accounts are
-            issued out of band — log in with existing credentials if you have one.
+            {role === 'VICTIM'
+              ? 'Submit distress requests and track matched volunteers and their distance on the live tactical map.'
+              : "You'll receive skill-matched relief missions and can also report new distress signals from the field."}
           </p>
 
           <form className="auth-form" onSubmit={handleSubmit}>
+            <div className="auth-field">
+              <span className="auth-label mono">SELECT YOUR ROLE</span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-sm)' }}>
+                <button
+                  type="button"
+                  className={`role-locked-card${role === 'VOLUNTEER' ? ' active' : ''}`}
+                  style={{
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    borderColor: role === 'VOLUNTEER' ? 'var(--accent)' : 'var(--border-subtle)',
+                    background: role === 'VOLUNTEER' ? 'var(--accent-glow)' : 'var(--bg-surface)',
+                  }}
+                  onClick={() => setRole('VOLUNTEER')}
+                >
+                  <span className="role-locked-icon">🧑‍🚒</span>
+                  <div className="role-locked-body">
+                    <span className="role-locked-title">Volunteer</span>
+                    <span className="role-locked-sub mono">FIELD RESPONDER</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className={`role-locked-card${role === 'VICTIM' ? ' active' : ''}`}
+                  style={{
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    borderColor: role === 'VICTIM' ? 'var(--accent)' : 'var(--border-subtle)',
+                    background: role === 'VICTIM' ? 'var(--accent-glow)' : 'var(--bg-surface)',
+                  }}
+                  onClick={() => setRole('VICTIM')}
+                >
+                  <span className="role-locked-icon">🆘</span>
+                  <div className="role-locked-body">
+                    <span className="role-locked-title">Need Help</span>
+                    <span className="role-locked-sub mono">VICTIM / REQUESTER</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
             <label className="auth-field">
               <span className="auth-label mono">DISPLAY NAME</span>
               <input
@@ -157,16 +203,7 @@ export default function SkillSetupPage() {
               />
             </label>
 
-            <div className="role-locked-card">
-              <span className="role-locked-icon">🧑‍🚒</span>
-              <div className="role-locked-body">
-                <span className="role-locked-title">Volunteer</span>
-                <span className="role-locked-sub mono">FIELD OPERATIVE</span>
-              </div>
-              <span className="role-locked-badge mono">Default role</span>
-            </div>
-
-            {true && (
+            {role === 'VOLUNTEER' && (
               <div className="auth-field">
                 <span className="auth-label mono">SKILLS</span>
                 <div className="skill-chip-row">
@@ -280,7 +317,13 @@ export default function SkillSetupPage() {
               disabled={submitting}
             >
               <span className="btn-icon">⚡</span>
-              <span>{submitting ? 'Saving…' : 'Enter command center'}</span>
+              <span>
+                {submitting
+                  ? 'Saving…'
+                  : role === 'VICTIM'
+                    ? 'Enter help center'
+                    : 'Enter command center'}
+              </span>
             </button>
           </form>
         </div>

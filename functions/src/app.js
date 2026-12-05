@@ -34,6 +34,12 @@ function isFallbackExtraction(data) {
 app.post("/extract-request", async (req, res) => {
   const text = req.body?.text ?? "";
   const languageHint = req.body?.language || null;
+  const requesterUid = req.body?.requesterUid || null;
+  const requesterName = req.body?.requesterName || null;
+  const requesterLat =
+    typeof req.body?.requesterLat === "number" ? req.body.requesterLat : null;
+  const requesterLng =
+    typeof req.body?.requesterLng === "number" ? req.body.requesterLng : null;
 
   if (!text.trim()) {
     return res.status(400).json({ error: "Request text is required" });
@@ -46,7 +52,9 @@ app.post("/extract-request", async (req, res) => {
         error: "Could not extract a clear distress signal from the input.",
       });
     }
-    const { lat, lng } = geocode(extractedData.location_text || text);
+    const geocoded = geocode(extractedData.location_text || text);
+    const lat = geocoded.lat ?? requesterLat;
+    const lng = geocoded.lng ?? requesterLng;
 
     const requestDoc = {
       raw_text: text,
@@ -54,6 +62,8 @@ app.post("/extract-request", async (req, res) => {
       ...extractedData,
       lat,
       lng,
+      requester_uid: requesterUid,
+      requester_name: requesterName,
       status:
         extractedData.confidence < 0.6 ? "needs_review" : "needs_approval",
       assigned_volunteer_id: null,
@@ -81,7 +91,15 @@ app.post("/extract-request", async (req, res) => {
 
 // Voice intake — audio in, structured request out
 app.post("/extract-voice", async (req, res) => {
-  const { audioBase64, mimeType, language } = req.body || {};
+  const {
+    audioBase64,
+    mimeType,
+    language,
+    requesterUid,
+    requesterName,
+    requesterLat,
+    requesterLng,
+  } = req.body || {};
   if (!audioBase64 || typeof audioBase64 !== "string") {
     return res.status(400).json({ error: "audioBase64 is required" });
   }
@@ -98,7 +116,11 @@ app.post("/extract-voice", async (req, res) => {
           "No clear distress signal detected in the audio. Please re-record with a clearer description.",
       });
     }
-    const { lat, lng } = geocode(extractedData.location_text || "");
+    const geocoded = geocode(extractedData.location_text || "");
+    const lat =
+      geocoded.lat ?? (typeof requesterLat === "number" ? requesterLat : null);
+    const lng =
+      geocoded.lng ?? (typeof requesterLng === "number" ? requesterLng : null);
 
     const requestDoc = {
       raw_text: `[VOICE] ${extractedData.quantity_details || "audio distress message"}`,
@@ -106,6 +128,8 @@ app.post("/extract-voice", async (req, res) => {
       ...extractedData,
       lat,
       lng,
+      requester_uid: requesterUid || null,
+      requester_name: requesterName || null,
       status:
         extractedData.confidence < 0.6 ? "needs_review" : "needs_approval",
       assigned_volunteer_id: null,
@@ -208,7 +232,7 @@ app.post("/match-request", async (req, res) => {
 
 // Endpoint 3: Add or update user profile.
 app.post("/add-user", async (req, res) => {
-  const { firebaseUid, email, name, skills, lat, lng, location_text } =
+  const { firebaseUid, email, name, role: requestedRole, skills, lat, lng, location_text } =
     req.body;
 
   if (!firebaseUid || !email || !name) {
@@ -222,7 +246,8 @@ app.post("/add-user", async (req, res) => {
     const userDoc = await userRef.get();
     const existing = userDoc.exists ? userDoc.data() : null;
 
-    const role = existing?.role === "ADMIN" ? "ADMIN" : "VOLUNTEER";
+    const selfRole = requestedRole === "VICTIM" ? "VICTIM" : "VOLUNTEER";
+    const role = existing?.role === "ADMIN" ? "ADMIN" : selfRole;
 
     let resolvedLat =
       typeof lat === "number" ? lat : existing?.lat ?? null;

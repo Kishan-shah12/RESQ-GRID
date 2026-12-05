@@ -9,7 +9,11 @@ import HeroSection from '../components/sections/HeroSection';
 import IntakeSection from '../components/sections/IntakeSection';
 import OperationsSection from '../components/sections/OperationsSection';
 import RequestCard from '../components/dashboard/RequestCard';
-import { taskToCard, tasksToGlobePins } from '../lib/taskAdapter';
+import {
+  taskMatchesVolunteerSkills,
+  taskToCard,
+  tasksToGlobePins,
+} from '../lib/taskAdapter';
 import { API_BASE } from '../lib/apiBase';
 
 const VOLUNTEER_VISIBLE_STATUSES = new Set([
@@ -81,13 +85,28 @@ export default function VolunteerDashboard({ profile }) {
   );
 
   const myUid = profile?.firebaseUid || profile?.id;
+
+  // Show only requests matching this volunteer's skill profile (plus any assigned to them)
+  const skillMatchedTasks = useMemo(
+    () =>
+      tasks.filter(
+        (t) =>
+          t.assignedVolunteerId === myUid ||
+          taskMatchesVolunteerSkills(t, profile?.skills),
+      ),
+    [tasks, myUid, profile?.skills],
+  );
+
   const myTasks = useMemo(
     () => tasks.filter((t) => t.assignedVolunteerId === myUid),
     [tasks, myUid],
   );
 
   const myMissionCards = useMemo(() => myTasks.map(taskToCard), [myTasks]);
-  const globePins = useMemo(() => tasksToGlobePins(tasks), [tasks]);
+  const globePins = useMemo(
+    () => tasksToGlobePins(skillMatchedTasks),
+    [skillMatchedTasks],
+  );
 
   const callMissionEndpoint = useCallback(
     async (path, requestId) => {
@@ -136,8 +155,8 @@ export default function VolunteerDashboard({ profile }) {
             loading
               ? 'Locating your assignments…'
               : myTasks.length > 0
-                ? `${myTasks.length} mission${myTasks.length === 1 ? '' : 's'} assigned. Network has ${tasks.length} active signal${tasks.length === 1 ? '' : 's'}.`
-                : `Standing by. Network has ${tasks.length} active signal${tasks.length === 1 ? '' : 's'} — the matcher will assign work that fits your skills.`
+                ? `${myTasks.length} mission${myTasks.length === 1 ? '' : 's'} assigned. ${skillMatchedTasks.length} active signal${skillMatchedTasks.length === 1 ? '' : 's'} match your skill profile.`
+                : `Standing by. ${skillMatchedTasks.length} active signal${skillMatchedTasks.length === 1 ? '' : 's'} match your skills — the matcher will route work to you.`
           }
           ctaLabel={myTasks.length > 0 ? 'View My Missions' : 'View Operations'}
           scrollTargetId={myTasks.length > 0 ? 'missions' : 'operations'}
@@ -162,11 +181,11 @@ export default function VolunteerDashboard({ profile }) {
         />
 
         <OperationsSection
-          tasks={tasks}
+          tasks={skillMatchedTasks}
           highlightVolunteerId={myUid}
-          title="Network"
+          title="Skill-Matched"
           titleAccent="Operations"
-          eyebrow="03 // Field Awareness"
+          eyebrow="03 // Skill-Filtered Feed"
           defaultView="map"
         />
       </main>
