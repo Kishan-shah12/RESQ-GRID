@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0A0A0A"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#00FF88" stroke-opacity="0.28" stroke-width="1.5"/>
+
+  <!-- Subtle tactical grid lines -->
+  <path d="M21 8V56M43 8V56M8 21H56M8 43H56" stroke="#00FF88" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- Outer radar ring -->
+  <circle cx="32" cy="32" r="20" stroke="#00FF88" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 4"/>
+
+  <!-- Rescue cross / beacon -->
+  <path d="M28 18H36V28H46V36H36V46H28V36H18V28H28V18Z" fill="#00FF88"/>
+  <circle cx="32" cy="32" r="3.5" fill="#0A0A0A"/>
+</svg>
