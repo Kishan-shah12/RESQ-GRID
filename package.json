@@ -1,0 +1,20 @@
+{
+  "name": "resq-grid",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web install && npm --prefix web run build",
+    "preview": "npm --prefix web run preview",
+    "dev:functions": "npm --prefix functions run dev",
+    "vercel-build": "npm --prefix web install && npm --prefix web run build"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
+    "express": "^4.19.2",
+    "firebase-admin": "^13.8.0"
+  }
+}
