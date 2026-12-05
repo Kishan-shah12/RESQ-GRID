@@ -65,7 +65,11 @@ app.post("/extract-request", async (req, res) => {
       requester_uid: requesterUid,
       requester_name: requesterName,
       status:
-        extractedData.confidence < 0.6 ? "needs_review" : "needs_approval",
+        extractedData.confidence < 0.6
+          ? "needs_review"
+          : requesterUid
+            ? "pending"
+            : "needs_approval",
       assigned_volunteer_id: null,
       assigned_volunteer_name: null,
       assignment_rationale: null,
@@ -131,7 +135,11 @@ app.post("/extract-voice", async (req, res) => {
       requester_uid: requesterUid || null,
       requester_name: requesterName || null,
       status:
-        extractedData.confidence < 0.6 ? "needs_review" : "needs_approval",
+        extractedData.confidence < 0.6
+          ? "needs_review"
+          : requesterUid
+            ? "pending"
+            : "needs_approval",
       assigned_volunteer_id: null,
       assigned_volunteer_name: null,
       assignment_rationale: null,
@@ -606,14 +614,53 @@ app.post("/accept-mission", async (req, res) => {
     const reqRef = db.collection("requests").doc(requestId);
     const snap = await reqRef.get();
     if (!snap.exists) return res.status(404).json({ error: "Request not found" });
-    if (snap.data().assigned_volunteer_id !== volunteerId) {
+
+    const reqData = snap.data();
+    const now = new Date().toISOString();
+
+    // Allow a skill-matched volunteer to claim an unassigned pending/victim request directly
+    if (!reqData.assigned_volunteer_id && (reqData.status === "pending" || reqData.status === "needs_approval")) {
+      const volRef = db.collection("users").doc(volunteerId);
+      const volSnap = await volRef.get();
+      if (!volSnap.exists) {
+        return res.status(404).json({ error: "Volunteer profile not found" });
+      }
+      const volData = volSnap.data();
+      const km =
+        typeof volData.lat === "number" &&
+        typeof volData.lng === "number" &&
+        typeof reqData.lat === "number" &&
+        typeof reqData.lng === "number"
+          ? Number(distanceKm(volData.lat, volData.lng, reqData.lat, reqData.lng).toFixed(2))
+          : null;
+
+      const batch = db.batch();
+      batch.update(reqRef, {
+        status: "dispatched",
+        assigned_volunteer_id: volunteerId,
+        assigned_volunteer_name: volData.name || "Volunteer",
+        assigned_volunteer_lat: typeof volData.lat === "number" ? volData.lat : null,
+        assigned_volunteer_lng: typeof volData.lng === "number" ? volData.lng : null,
+        assigned_volunteer_distance_km: km,
+        assignment_rationale: km !== null
+          ? `${volData.name || "Volunteer"} accepted directly (${km} km away)`
+          : `${volData.name || "Volunteer"} accepted directly`,
+        assigned_at: now,
+        accepted_at: now,
+      });
+      batch.update(volRef, { status: "busy" });
+      await batch.commit();
+      return res.json({ success: true });
+    }
+
+    if (reqData.assigned_volunteer_id !== volunteerId) {
       return res
         .status(403)
         .json({ error: "This mission is not assigned to you" });
     }
     await reqRef.update({
       status: "dispatched",
-      accepted_at: new Date().toISOString(),
+      accepted_at: now,
     });
     res.json({ success: true });
   } catch (error) {

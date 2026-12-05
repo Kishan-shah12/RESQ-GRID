@@ -23,7 +23,14 @@ const VOLUNTEER_VISIBLE_STATUSES = new Set([
   'completed',
 ]);
 
-function MyMissionsSection({ missions, profile, onAccept, onDecline, onComplete }) {
+function MyMissionsSection({
+  missions,
+  matchedRequests,
+  profile,
+  onAccept,
+  onDecline,
+  onComplete,
+}) {
   const skills = Array.isArray(profile?.skills) ? profile.skills : [];
 
   return (
@@ -34,7 +41,7 @@ function MyMissionsSection({ missions, profile, onAccept, onDecline, onComplete 
           Your <span className="accent">Missions</span>
         </h2>
         <p className="section-subtitle">
-          Tasks the matching engine has assigned to you. Pull up coordinates from the tactical map below.
+          Assigned missions and open help requests matching your skill profile.
         </p>
 
         {skills.length > 0 && (
@@ -50,7 +57,7 @@ function MyMissionsSection({ missions, profile, onAccept, onDecline, onComplete 
       {missions.length === 0 ? (
         <div className="mission-empty mono">
           <span className="mission-empty-dot" />
-          No missions assigned yet. Stand by — the matcher will route requests to you when they fit your skills.
+          No missions assigned yet. {matchedRequests.length > 0 ? 'Accept a skill-matched request below.' : 'Stand by — incoming requests matching your skills will appear here.'}
         </div>
       ) : (
         <div className="mission-grid">
@@ -67,6 +74,28 @@ function MyMissionsSection({ missions, profile, onAccept, onDecline, onComplete 
           ))}
         </div>
       )}
+
+      {matchedRequests.length > 0 && (
+        <div style={{ marginTop: 'var(--space-2xl)' }}>
+          <div className="missions-header" style={{ marginBottom: 'var(--space-md)' }}>
+            <span className="section-eyebrow mono">Skill-Matched Requests</span>
+            <h3 className="section-title" style={{ fontSize: '1.5rem' }}>
+              Available <span className="accent">Help Requests</span> ({matchedRequests.length})
+            </h3>
+          </div>
+          <div className="mission-grid">
+            {matchedRequests.map((m) => (
+              <RequestCard
+                key={m.id}
+                request={m}
+                highlight
+                showVolunteerActions
+                onAccept={onAccept}
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -78,9 +107,14 @@ export default function VolunteerDashboard({ profile }) {
 
   const { tasks: rawTasks, loading } = useLiveTasks();
 
-  // Volunteers only see approved/active tasks — pre-approval queue is admin-only
+  // Volunteers see approved/active tasks plus any victim-submitted requests
   const tasks = useMemo(
-    () => rawTasks.filter((t) => VOLUNTEER_VISIBLE_STATUSES.has(t.status)),
+    () =>
+      rawTasks.filter(
+        (t) =>
+          VOLUNTEER_VISIBLE_STATUSES.has(t.status) ||
+          (t.status === 'needs_approval' && Boolean(t.requesterUid)),
+      ),
     [rawTasks],
   );
 
@@ -100,6 +134,18 @@ export default function VolunteerDashboard({ profile }) {
   const myTasks = useMemo(
     () => tasks.filter((t) => t.assignedVolunteerId === myUid),
     [tasks, myUid],
+  );
+
+  const openSkillMatchedCards = useMemo(
+    () =>
+      skillMatchedTasks
+        .filter(
+          (t) =>
+            !t.assignedVolunteerId &&
+            (t.status === 'pending' || t.status === 'needs_approval'),
+        )
+        .map(taskToCard),
+    [skillMatchedTasks],
   );
 
   const myMissionCards = useMemo(() => myTasks.map(taskToCard), [myTasks]);
@@ -166,6 +212,7 @@ export default function VolunteerDashboard({ profile }) {
 
         <MyMissionsSection
           missions={myMissionCards}
+          matchedRequests={openSkillMatchedCards}
           profile={profile}
           onAccept={handleAccept}
           onDecline={handleDecline}

@@ -249,6 +249,16 @@ const RequestCard = memo(function RequestCard({
 
       {showVolunteerActions && (
         <div className="card-actions">
+          {(rawStatus === 'pending' || rawStatus === 'needs_approval') && (
+            <button
+              type="button"
+              className="card-action complete"
+              disabled={busy}
+              onClick={() => handle(onAccept)}
+            >
+              ✓ Accept Request
+            </button>
+          )}
           {rawStatus === 'assigned' && (
             <>
               <button
