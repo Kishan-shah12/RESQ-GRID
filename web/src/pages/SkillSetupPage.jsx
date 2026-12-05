@@ -115,7 +115,11 @@ export default function SkillSetupPage() {
 
       if (!response.ok) {
         const payload = await response.json().catch(() => ({}));
-        throw new Error(payload.error || 'Failed to save profile');
+        throw new Error(
+          payload.message ||
+            payload.error ||
+            `Failed to save profile (HTTP ${response.status})`,
+        );
       }
 
       const profile = await response.json();
