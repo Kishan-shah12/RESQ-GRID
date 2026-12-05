@@ -205,7 +205,7 @@ export default function TacticalMap({ tasks = [], includeUnapproved = false }) {
         style={{ width: '100%', height: '500px', background: '#0a0a0a' }}
       >
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
         />
         <MapAutoFit pins={pins} volunteerPins={volunteerPins} />

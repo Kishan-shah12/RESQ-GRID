@@ -670,6 +670,7 @@ body {
 
 .tactical-map .leaflet-tile-pane {
   opacity: 0.85;
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
 }
 
 .tactical-marker {
