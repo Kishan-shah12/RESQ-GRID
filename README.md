@@ -29,7 +29,7 @@
 <p>
   <a href="#-what-is-resq-grid">Overview</a> •
   <a href="#-tech-stack">Tech Stack</a> •
-  <a href="#-live-demo-flow-3-minutes">Demo Flow</a> •
+  <a href="#-parameters">Parameters</a> •
   <a href="#-architecture">Architecture</a> •
   <a href="#-quick-start-local">Quick Start</a> •
   <a href="#-rest-api">REST API</a>
@@ -98,17 +98,18 @@ Every technology in **RESQ GRID** is chosen for real-time responsiveness, struct
 
 ---
 
-## 🎬 Live Demo Flow (3 Minutes)
+## 📋 Parameters
 
-1. **Log in as Coordinator** — The 3D globe rotates and the Kanban board awaits incoming signals.
-2. **Click `Demo Mode`** — Five multilingual distress signals stream into `AWAITING REVIEW` over ~12 seconds with live toast alerts.
-3. **Approve Signals** — Approve individually or in bulk; cards move to `PENDING` and the AI matcher assigns the best volunteer.
-4. **Inspect `"Why this match?"`** — View Gemini's reasoning (e.g., *"Priya, medical, 1.4 km away"*).
-5. **Open Tactical Map** — Inspect volunteer pins (green) and request pins (red/amber) linked by animated dispatch lines.
-6. **Open Analytics** — Explore category mix, urgency distribution, response-time histogram, hot zones, and volunteer leaderboard.
-7. **Test Voice Intake** — Scroll to Intake, switch to **Voice**, record a distress call with the live visualizer, and click **Decode**.
-8. **Try Multilingual Intake (`Load HI`)** — Submit a Hindi distress signal and see the detected language badge + English summary.
-9. **Volunteer View** — Sign up as a volunteer in another window to receive matched missions with **Accept / Decline** actions.
+Detailed engineering and evaluation documentation for **RESQ GRID**:
+
+| Parameter | Focus | Document |
+|---|---|---|
+| 🧩 **Code Quality** | Modular architecture, strict Gemini `responseSchema` contracts, design tokens, and contribution standards | [docs/CODE_QUALITY.md](docs/CODE_QUALITY.md) |
+| 🔐 **Security** | Server-side secret isolation, human-in-the-loop triage gate, role preservation, and Firestore rules | [docs/SECURITY.md](docs/SECURITY.md) |
+| ⚡ **Efficiency** | Single-pass Gemini 2.5 Flash-Lite inference, local geocoding, and `onSnapshot` + polling fallback | [docs/EFFICIENCY.md](docs/EFFICIENCY.md) |
+| 🧪 **Testing** | `/health` probe, `seed`/`reset` scripts, multilingual test fixtures, and E2E verification checklist | [docs/TESTING.md](docs/TESTING.md) |
+| ♿ **Accessibility** | 6-language intake, voice-first distress capture, high-contrast command UI, and semantic controls | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) |
+| 🎯 **Problem Statement Alignment** | End-to-end mapping from unstructured crisis signals to verified volunteer dispatch | [docs/PROBLEM_STATEMENT_ALIGNMENT.md](docs/PROBLEM_STATEMENT_ALIGNMENT.md) |
 
 ---
 
@@ -161,6 +162,13 @@ Every technology in **RESQ GRID** is chosen for real-time responsiveness, struct
 
 ```
 resq-grid/
+├── docs/
+│   ├── CODE_QUALITY.md           # Architecture, schemas & style standards
+│   ├── SECURITY.md               # Credential hygiene, triage gate & auth
+│   ├── EFFICIENCY.md             # Single-pass AI, local geocoding & sync
+│   ├── TESTING.md                # Health probes, seeding & verification
+│   ├── ACCESSIBILITY.md          # Multilingual/voice intake & contrast UI
+│   └── PROBLEM_STATEMENT_ALIGNMENT.md
 ├── functions/
 │   └── src/
 │       ├── app.js                # Express app (all REST routes)
