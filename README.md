@@ -109,7 +109,9 @@ Detailed engineering and evaluation documentation for **RESQ GRID**:
 | ⚡ **Efficiency** | Single-pass Gemini 2.5 Flash-Lite inference, local geocoding, and `onSnapshot` + polling fallback | [docs/EFFICIENCY.md](docs/EFFICIENCY.md) |
 | 🧪 **Testing** | `/health` probe, `seed`/`reset` scripts, multilingual test fixtures, and E2E verification checklist | [docs/TESTING.md](docs/TESTING.md) |
 | ♿ **Accessibility** | 6-language intake, voice-first distress capture, high-contrast command UI, and semantic controls | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) |
-| 🎯 **Problem Statement Alignment** | End-to-end mapping from unstructured crisis signals to verified volunteer dispatch | [docs/PROBLEM_STATEMENT_ALIGNMENT.md](docs/PROBLEM_STATEMENT_ALIGNMENT.md) |
+| 🚨 **Problem Statement** | Core disaster triage bottlenecks and pain points across victims, volunteers, and coordinators | [docs/PROBLEM_STATEMENT.md](docs/PROBLEM_STATEMENT.md) |
+| 💡 **Solution** | End-to-end 3-role rescue coordination pipeline powered by Gemini AI and live tactical mapping | [docs/SOLUTION.md](docs/SOLUTION.md) |
+| 🎯 **Problem Statement Alignment** | Traceability matrix mapping every problem requirement to its codebase implementation | [docs/PROBLEM_STATEMENT_ALIGNMENT.md](docs/PROBLEM_STATEMENT_ALIGNMENT.md) |
 
 ---
 
@@ -163,6 +165,9 @@ Detailed engineering and evaluation documentation for **RESQ GRID**:
 ```
 resq-grid/
 ├── docs/
+│   ├── PROBLEM_STATEMENT.md      # Crisis triage bottleneck & stakeholder pain points
+│   ├── SOLUTION.md               # 3-role rescue pipeline & architecture overview
+│   ├── PROBLEM_STATEMENT_ALIGNMENT.md
 │   ├── CODE_QUALITY.md           # Architecture, schemas & style standards
 │   ├── SECURITY.md               # Credential hygiene, triage gate & auth
 │   ├── EFFICIENCY.md             # Single-pass AI, local geocoding & sync
