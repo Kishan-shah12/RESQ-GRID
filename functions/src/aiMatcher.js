@@ -1,9 +1,5 @@
-import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
-import dotenv from "dotenv";
-
-dotenv.config();
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+import { SchemaType } from "@google/generative-ai";
+import { generateStructuredJSON } from "./geminiClient.js";
 
 const matchSchema = {
   type: SchemaType.OBJECT,
@@ -14,15 +10,6 @@ const matchSchema = {
   },
   required: ["volunteerId", "rationale", "confidenceScore"],
 };
-
-const model = genAI.getGenerativeModel({
-  model: "gemini-2.5-flash-lite",
-  generationConfig: {
-    responseMimeType: "application/json",
-    responseSchema: matchSchema,
-    temperature: 0.2, // Low temp for logical matching
-  },
-});
 
 export async function findBestVolunteerMatch(requestData, availableVolunteers) {
   try {
@@ -46,8 +33,11 @@ Return:
 - rationale: ONE short sentence (max 25 words) that names the volunteer, cites the matching skill, and includes the distance like "1.4 km away" when available.
 - confidenceScore: 0.0 to 1.0`;
 
-    const result = await model.generateContent(prompt);
-    return JSON.parse(result.response.text());
+    return await generateStructuredJSON({
+      schema: matchSchema,
+      temperature: 0.2,
+      contents: prompt,
+    });
   } catch (error) {
     console.error("AI Matching Error:", error);
     throw new Error("Failed to generate volunteer match.");
