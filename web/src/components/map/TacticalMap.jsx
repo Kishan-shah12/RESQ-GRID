@@ -102,7 +102,32 @@ function resolveCoords(t) {
   return geocodeLocation(t.locationText) || null;
 }
 
-export default function TacticalMap({ tasks = [] }) {
+function MapAutoFit({ pins, volunteerPins }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      map.invalidateSize();
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [map]);
+
+  useEffect(() => {
+    const coords = [
+      ...pins.map((p) => [p.lat, p.lng]),
+      ...volunteerPins.map((v) => [v.lat, v.lng]),
+    ];
+    if (coords.length === 1) {
+      map.setView(coords[0], 11, { animate: true });
+    } else if (coords.length > 1) {
+      map.fitBounds(coords, { padding: [48, 48], maxZoom: 13, animate: true });
+    }
+  }, [map, pins, volunteerPins]);
+
+  return null;
+}
+
+export default function TacticalMap({ tasks = [], includeUnapproved = false }) {
   const { pins, volunteerPins, routes, ungeocoded } = useMemo(() => {
     const pins = [];
     const routes = [];
@@ -110,8 +135,8 @@ export default function TacticalMap({ tasks = [] }) {
     let ungeocoded = 0;
 
     for (const t of tasks) {
-      // Pre-approval signals stay in the Review column only
-      if (!isMapVisibleStatus(t.status)) continue;
+      // Pre-approval signals stay in the Review column only (unless explicitly shown to requester)
+      if (!includeUnapproved && !isMapVisibleStatus(t.status)) continue;
       const coords = resolveCoords(t);
       if (!coords) { ungeocoded += 1; continue; }
       pins.push({
@@ -183,6 +208,7 @@ export default function TacticalMap({ tasks = [] }) {
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
           maxZoom={19}
         />
+        <MapAutoFit pins={pins} volunteerPins={volunteerPins} />
 
         {routes.map((r) => (
           <Polyline

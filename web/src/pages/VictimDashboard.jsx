@@ -184,12 +184,12 @@ export default function VictimDashboard({ profile }) {
             </div>
           </div>
 
-          <div className="ops-map-wrap" style={{ marginTop: 'var(--space-lg)' }}>
-            <TacticalMap tasks={mapTasks} />
+          <div className="ops-content" style={{ marginTop: 'var(--space-lg)' }}>
+            <TacticalMap tasks={myRequests} includeUnapproved />
           </div>
           {myRequests.length > 0 && mapTasks.length === 0 && (
             <p className="loc-hint mono" style={{ marginTop: 'var(--space-sm)' }}>
-              Your request is awaiting coordinator review and will appear on the map as soon as it is approved.
+              Your request is awaiting coordinator review. Once approved and matched, the volunteer&apos;s live pin and route distance will appear on the map.
             </p>
           )}
         </section>
