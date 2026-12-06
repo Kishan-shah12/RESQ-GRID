@@ -3948,8 +3948,254 @@ body {
   margin: 0 0 var(--space-xl);
 }
 
+/* Role selector grid on profile setup */
+.role-selector-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+
 /* On smaller screens, ditch the floating cards and dock layout center */
 @media (max-width: 1099px) {
   .landing-hero { text-align: center; }
   .landing-hero-cards { display: none; }
+}
+
+/* ── Mobile Responsive Overrides (<= 768px) — Desktop unchanged ── */
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Navbar */
+  .navbar {
+    padding: var(--space-sm) var(--space-md);
+    gap: var(--space-sm);
+  }
+  .navbar-brand {
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+  .navbar-status {
+    display: none;
+  }
+  .navbar-actions {
+    gap: var(--space-xs);
+  }
+  .navbar-user {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  .navbar-user-name {
+    max-width: 88px;
+    font-size: 0.72rem;
+  }
+  .sign-out-btn {
+    padding: 6px 10px;
+    font-size: 0.65rem;
+  }
+
+  /* Sections & Typography */
+  .section {
+    min-height: auto;
+    padding: var(--space-2xl) var(--space-md);
+  }
+  .section-title {
+    font-size: clamp(1.6rem, 7vw, 2.2rem);
+    line-height: 1.15;
+  }
+  .section-subtitle {
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  /* Hero */
+  .hero-content {
+    padding: 0 var(--space-md);
+  }
+  .hero-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+    margin-bottom: var(--space-md);
+  }
+  .hero-title {
+    font-size: clamp(2.15rem, 10vw, 3.2rem);
+    line-height: 1.02;
+    margin-bottom: var(--space-md);
+  }
+  .hero-subtitle {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin-bottom: var(--space-xl);
+  }
+  .hero-cta {
+    padding: 12px 20px;
+    font-size: 0.85rem;
+  }
+
+  /* Landing Page */
+  .landing-shell {
+    padding: var(--space-md) var(--space-md) var(--space-2xl);
+  }
+  .landing-nav {
+    padding-bottom: var(--space-lg);
+  }
+  .landing-nav-actions {
+    gap: var(--space-xs);
+  }
+  .landing-nav-actions .btn-ghost,
+  .landing-nav-actions .btn-accent {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+  }
+  .landing-hero {
+    padding: var(--space-xl) 0 var(--space-2xl);
+  }
+  .landing-title {
+    font-size: clamp(1.85rem, 8.5vw, 2.6rem);
+    line-height: 1.1;
+  }
+  .landing-subtitle {
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .landing-cta-row {
+    margin-top: var(--space-xl);
+    gap: var(--space-sm);
+  }
+  .landing-cta {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.85rem;
+    padding: 12px 18px;
+  }
+  .landing-features {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+    margin-top: var(--space-2xl);
+  }
+  .landing-feature {
+    padding: var(--space-lg);
+  }
+  .landing-footer-cta {
+    padding: var(--space-2xl) var(--space-md);
+  }
+
+  /* Intake */
+  .intake-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
+  .intake-panel {
+    padding: var(--space-md);
+  }
+  .intake-actions {
+    flex-wrap: wrap;
+    justify-content: stretch;
+  }
+  .intake-actions > button {
+    flex: 1 1 auto;
+  }
+
+  /* Operations / Map / Kanban / Missions */
+  .ops-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+  .ops-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-sm);
+  }
+  .ops-stat {
+    align-items: flex-start;
+    padding: var(--space-sm);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: rgba(20, 20, 20, 0.5);
+  }
+  .ops-stat-value {
+    font-size: 1.15rem;
+  }
+  .ops-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ops-tabs {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .ops-content,
+  .tactical-map-wrapper {
+    min-height: 360px;
+  }
+  .tactical-map {
+    height: 360px !important;
+  }
+  .kanban-board,
+  .kanban-board.with-review {
+    grid-template-columns: 1fr;
+    padding: var(--space-sm);
+    min-height: auto;
+  }
+  .mission-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
+
+  /* Analytics */
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+  .analytics-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Auth & Setup */
+  .auth-shell {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: var(--space-md);
+  }
+  .auth-back {
+    position: static;
+    align-self: flex-start;
+    margin-bottom: var(--space-md);
+  }
+  .auth-card,
+  .auth-card-wide {
+    padding: var(--space-lg);
+    max-width: 100%;
+  }
+  .auth-title {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-lg);
+  }
+  .loc-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-xs);
+  }
+  .loc-or {
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .role-selector-grid {
+    grid-template-columns: 1fr;
+  }
+  .navbar-user-name {
+    display: none;
+  }
+  .hero-eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
 }

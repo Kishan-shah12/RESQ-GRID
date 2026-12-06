@@ -154,7 +154,7 @@ export default function SkillSetupPage() {
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="auth-field">
               <span className="auth-label mono">SELECT YOUR ROLE</span>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-sm)' }}>
+              <div className="role-selector-grid">
                 <button
                   type="button"
                   className={`role-locked-card${role === 'VOLUNTEER' ? ' active' : ''}`}
